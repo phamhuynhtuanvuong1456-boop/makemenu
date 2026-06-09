@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MenuGen AI - Vintage Menu Creator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@400;700&family=Charm:wght@400;700&family=Alex+Brush&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css?v=logo1">
+</head>
+<body>
+
+    <!-- SCREEN 1: UPLOAD SCREEN -->
+    <div id="uploadScreen" class="screen upload-screen active">
+        <div class="app-header">
+            <h1 class="app-title">MenuGen AI</h1>
+            <p class="app-subtitle">Phục dựng Menu Phong cách Vintage</p>
+        </div>
+        
+        <div class="upload-card">
+            <div id="dropZone" class="drop-zone">
+                <svg class="upload-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <div class="drop-zone-text">Kéo thả ảnh hoặc file PDF menu cũ vào đây hoặc Click để chọn file</div>
+                <div class="drop-zone-subtext">Hỗ trợ định dạng PNG, JPG, JPEG, PDF</div>
+                <input type="file" id="fileInput" accept="image/*,application/pdf" style="display: none;">
+            </div>
+
+            <div id="previewContainer" class="preview-container">
+                <img id="uploadPreview" class="preview-image" src="" alt="Preview">
+                <div>
+                    <button id="btnAnalyze" class="btn-analyze">
+                        <span>✨ Phân tích & Tái tạo Menu</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: EDITOR SCREEN -->
+    <div id="editorScreen" class="screen editor-screen">
+        <!-- Sticky Toolbar -->
+        <header class="toolbar">
+            <a href="#" class="toolbar-brand" onclick="goBack(event)">MenuGen AI</a>
+            
+            <div class="zoom-control hide-on-export">
+                <span class="zoom-label">Thu phóng:</span>
+                <input type="range" id="zoomSlider" class="zoom-slider" min="0.5" max="1.5" step="0.05" value="1">
+                <button class="btn btn-back" style="padding: 2px 6px; font-size:11px;" onclick="toggleReferenceColumn()">🔍 Ẩn/Hiện ảnh gốc</button>
+                <button class="btn btn-back" style="padding: 2px 6px; font-size:11px;" onclick="toggleSettingsColumn()">⚙️ Tùy chỉnh nâng cao</button>
+            </div>
+
+            <div class="toolbar-actions">
+                <button class="btn btn-back hide-on-export" onclick="goBack(event)">
+                    ⬅ Quay lại
+                </button>
+                <button class="btn btn-primary hide-on-export" onclick="exportMenuPNG()">
+                    📷 Tải ảnh PNG
+                </button>
+            </div>
+        </header>
+
+        <!-- Editor split layout -->
+        <main class="editor-layout" id="editorLayout">
+            <!-- Left reference column -->
+            <aside class="reference-column" id="referenceColumn">
+                <div class="reference-title">Ảnh gốc đối chiếu</div>
+                <div class="reference-img-wrapper">
+                    <img id="refImage" class="reference-img" src="" alt="Reference">
+                </div>
+            </aside>
+
+            <!-- Center menu builder column -->
+            <section class="canvas-column">
+                <div class="menu-scale-wrapper" id="menuScaleWrapper">
+                    <div class="menu-container border-double" id="menuContainer">
+                        <!-- Header -->
+                        <div class="header" id="menuHeader">
+                            <div class="logo-section" id="logoSection">
+                                <div class="logo-wrapper-row">
+                                    <div id="logoIconContainer">
+                                        <!-- Scissor icon default -->
+                                        <svg class="logo-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M30 25C30 25 45 45 50 50" stroke="#5a3e2b" stroke-width="3" stroke-linecap="round" class="theme-border-stroke"/>
+                                            <path d="M70 25C70 25 55 45 50 50" stroke="#5a3e2b" stroke-width="3" stroke-linecap="round" class="theme-border-stroke"/>
+                                            <circle cx="25" cy="25" r="8" stroke="#5a3e2b" stroke-width="2.5" fill="none" class="theme-border-stroke"/>
+                                            <circle cx="75" cy="25" r="8" stroke="#5a3e2b" stroke-width="2.5" fill="none" class="theme-border-stroke"/>
+                                            <circle cx="25" cy="25" r="3" fill="#5a3e2b" class="theme-border-fill"/>
+                                            <circle cx="75" cy="25" r="3" fill="#5a3e2b" class="theme-border-fill"/>
+                                            <path d="M50 50L50 85" stroke="#5a3e2b" stroke-width="3" stroke-linecap="round" class="theme-border-stroke"/>
+                                            <path d="M50 85C50 85 35 90 30 95" stroke="#5a3e2b" stroke-width="2" stroke-linecap="round" class="theme-border-stroke"/>
+                                            <path d="M50 85C50 85 65 90 70 95" stroke="#5a3e2b" stroke-width="2" stroke-linecap="round" class="theme-border-stroke"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="logo-text theme-text-color" contenteditable="true" id="logoText">Lavender</div>
+                                        <div class="logo-sub" contenteditable="true" id="logoSub">Salon & Spa Tóc Nữ</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Divider SVG Top -->
+                        <div class="divider" id="dividerTop">
+                            <div class="divider-line theme-border-bg"></div>
+                            <div id="dividerIconContainerTop">
+                                <svg class="divider-icon" viewBox="0 0 24 24" fill="none" stroke="#8b7355" stroke-width="1.5">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" class="theme-border-stroke"/>
+                                    <path d="M8 12s1.5 2 4 2 4-2 4-2" class="theme-border-stroke"/>
+                                    <circle cx="9" cy="9" r="1" fill="#8b7355" class="theme-border-fill"/>
+                                    <circle cx="15" cy="9" r="1" fill="#8b7355" class="theme-border-fill"/>
+                                </svg>
+                            </div>
+                            <div class="divider-line theme-border-bg"></div>
+                        </div>
+
+                        <!-- Content Grid -->
+                        <div class="content-grid" id="contentGrid">
+                            <div class="column" id="leftColumn"></div>
+                            <div class="column" id="rightColumn"></div>
+                        </div>
+
+                        <!-- Divider SVG Bottom -->
+                        <div class="divider" id="dividerBottom">
+                            <div class="divider-line theme-border-bg"></div>
+                            <div id="dividerIconContainerBottom">
+                                <svg class="divider-icon" viewBox="0 0 24 24" fill="none" stroke="#8b7355" stroke-width="1.5">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" class="theme-border-stroke"/>
+                                    <path d="M8 12s1.5 2 4 2 4-2 4-2" class="theme-border-stroke"/>
+                                    <circle cx="9" cy="9" r="1" fill="#8b7355" class="theme-border-fill"/>
+                                    <circle cx="15" cy="9" r="1" fill="#8b7355" class="theme-border-fill"/>
+                                </svg>
+                            </div>
+                            <div class="divider-line theme-border-bg"></div>
+                        </div>
+
+                        <div class="bottom-deco" contenteditable="true" id="bottomDeco">
+                            ✦ Giá có thể thay đổi tùy theo độ dài và tình trạng tóc ✦<br>
+                            Liên hệ tư vấn: 0xxx.xxx.xxx | Địa chỉ: xxx Đường xxx, Quận xxx
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Settings configuration (deep tuning) -->
+            <aside class="settings-column" id="settingsColumn">
+                <!-- Quick Style Presets -->
+                <div>
+                    <h3 class="settings-section-title">Phong cách hot</h3>
+                    <div class="settings-group style-preset-grid">
+                        <button class="style-preset-btn" onclick="applyMenuStylePreset('minimal-premium')">
+                            Minimal Premium
+                            <span class="style-preset-swatches"><span class="style-preset-swatch" style="background:#f7f4ee"></span><span class="style-preset-swatch" style="background:#202020"></span><span class="style-preset-swatch" style="background:#b8a46a"></span></span>
+                        </button>
+                        <button class="style-preset-btn" onclick="applyMenuStylePreset('luxury-dark')">
+                            Luxury Dark
+                            <span class="style-preset-swatches"><span class="style-preset-swatch" style="background:#151313"></span><span class="style-preset-swatch" style="background:#f5ead6"></span><span class="style-preset-swatch" style="background:#c69c53"></span></span>
+                        </button>
+                        <button class="style-preset-btn" onclick="applyMenuStylePreset('botanical-spa')">
+                            Botanical Spa
+                            <span class="style-preset-swatches"><span class="style-preset-swatch" style="background:#edf3e8"></span><span class="style-preset-swatch" style="background:#2f4737"></span><span class="style-preset-swatch" style="background:#9fb37f"></span></span>
+                        </button>
+                        <button class="style-preset-btn" onclick="applyMenuStylePreset('paris-bistro')">
+                            Paris Bistro
+                            <span class="style-preset-swatches"><span class="style-preset-swatch" style="background:#fff7e8"></span><span class="style-preset-swatch" style="background:#312018"></span><span class="style-preset-swatch" style="background:#b83232"></span></span>
+                        </button>
+                        <button class="style-preset-btn" onclick="applyMenuStylePreset('korean-pastel')">
+                            Korean Pastel
+                            <span class="style-preset-swatches"><span class="style-preset-swatch" style="background:#fff1f4"></span><span class="style-preset-swatch" style="background:#4d3b43"></span><span class="style-preset-swatch" style="background:#d88fa3"></span></span>
+                        </button>
+                        <button class="style-preset-btn" onclick="applyMenuStylePreset('craft-cafe')">
+                            Craft Cafe
+                            <span class="style-preset-swatches"><span class="style-preset-swatch" style="background:#d9c3a3"></span><span class="style-preset-swatch" style="background:#3c2618"></span><span class="style-preset-swatch" style="background:#7b4f2d"></span></span>
+                        </button>
+                        <button class="style-preset-btn" onclick="applyMenuStylePreset('neon-barber')">
+                            Neon Barber
+                            <span class="style-preset-swatches"><span class="style-preset-swatch" style="background:#101820"></span><span class="style-preset-swatch" style="background:#f2f7ff"></span><span class="style-preset-swatch" style="background:#00b8ff"></span></span>
+                        </button>
+                        <button class="style-preset-btn" onclick="applyMenuStylePreset('editorial-serif')">
+                            Editorial Serif
+                            <span class="style-preset-swatches"><span class="style-preset-swatch" style="background:#fbfaf6"></span><span class="style-preset-swatch" style="background:#111111"></span><span class="style-preset-swatch" style="background:#d1d1c7"></span></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Color Theme -->
+                <div>
+                    <h3 class="settings-section-title">🎨 Tông màu chính</h3>
+                    <div class="settings-group">
+                        <div class="settings-row">
+                            <label>Màu nền:</label>
+                            <input type="color" id="bgColorInput" value="#e8dcc8" oninput="changeBgColor(this.value)">
+                        </div>
+                        <div class="settings-row">
+                            <label>Màu chữ:</label>
+                            <input type="color" id="textColorInput" value="#4a3728" oninput="changeTextColor(this.value)">
+                        </div>
+                        <div class="settings-row">
+                            <label>Màu viền/họa tiết:</label>
+                            <input type="color" id="borderColorInput" value="#8b7355" oninput="changeBorderColor(this.value)">
+                        </div>
+                        <button class="btn btn-primary" style="justify-content:center; margin-top:5px; font-size:11px;" onclick="applyAutoExtractedColors()">
+                            ✨ Khôi phục màu gốc từ ảnh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Fonts & Sizes -->
+                <div>
+                    <h3 class="settings-section-title">🔤 Font chữ & Kích cỡ</h3>
+                    <div class="settings-group">
+                        <div class="settings-row">
+                            <label>Font tiêu đề:</label>
+                            <select id="titleFontSelect" class="settings-select" onchange="changeTitleFont(this.value)">
+                                <option value="'Noto Serif', serif">Noto Serif (hỗ trợ tiếng Việt)</option>
+                                <option value="'Be Vietnam Pro', sans-serif">Be Vietnam Pro</option>
+                                <option value="'Playfair Display', 'Noto Serif', serif">Playfair Display</option>
+                                <option value="'Dancing Script', 'Noto Serif', cursive">Dancing Script</option>
+                                <option value="'Great Vibes', 'Noto Serif', cursive">Great Vibes</option>
+                                <option value="'Alex Brush', 'Noto Serif', cursive">Alex Brush</option>
+                                <option value="'Charm', 'Noto Serif', cursive">Charm (Vintage)</option>
+                                <option value="'Cinzel', 'Noto Serif', serif">Cinzel (La Mã)</option>
+                                <option value="'Montserrat', 'Be Vietnam Pro', sans-serif">Montserrat</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <label>Font nội dung:</label>
+                            <select id="contentFontSelect" class="settings-select" onchange="changeContentFont(this.value)">
+                                <option value="'Be Vietnam Pro', sans-serif">Be Vietnam Pro</option>
+                                <option value="'Noto Serif', serif">Noto Serif</option>
+                                <option value="'Cormorant Garamond', 'Noto Serif', serif">Cormorant Garamond</option>
+                                <option value="'Playfair Display', 'Noto Serif', serif">Playfair Display</option>
+                                <option value="'Montserrat', 'Be Vietnam Pro', sans-serif">Montserrat</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <label>Cỡ chữ tiêu đề:</label>
+                            <input type="range" min="20" max="44" value="28" oninput="adjustFontSize('.section-title, .special-title', this.value + 'px')">
+                        </div>
+                        <div class="settings-row">
+                            <label>Cỡ chữ tên món:</label>
+                            <input type="range" min="12" max="22" value="15" oninput="adjustFontSize('.item-name, .item-price', this.value + 'px')">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Layout & Spacing -->
+                <div>
+                    <h3 class="settings-section-title">📊 Bố cục & Khoảng cách</h3>
+                    <div class="settings-group">
+                        <div class="settings-row">
+                            <label>Số cột hiển thị:</label>
+                            <button class="btn btn-settings-toggle" onclick="toggleColumnLayout()">Chia cột (1 ⇄ 2)</button>
+                        </div>
+                        <div class="settings-row">
+                            <label>Căn lề logo:</label>
+                            <select id="logoAlignSelect" class="settings-select" onchange="changeLogoAlignment(this.value)">
+                                <option value="center">Căn giữa</option>
+                                <option value="left">Căn trái</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <label>Khoảng cách món:</label>
+                            <input type="range" min="2" max="20" value="8" oninput="adjustCSSProperty('.item', 'marginBottom', this.value + 'px')">
+                        </div>
+                        <div class="settings-row">
+                            <label>Khoảng cách nhóm:</label>
+                            <input type="range" min="10" max="45" value="20" oninput="adjustCSSProperty('.column', 'gap', this.value + 'px')">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customizer elements decoration -->
+                <div>
+                    <h3 class="settings-section-title">🎨 Viền & Họa tiết nền</h3>
+                    <div class="settings-group">
+                        <div class="settings-row">
+                            <label>Kiểu viền ngoài:</label>
+                            <select id="borderStyleSelect" class="settings-select" onchange="changeOuterBorder(this.value)">
+                                <option value="border-double">Viền đôi cổ điển</option>
+                                <option value="border-thick">Viền đơn dày</option>
+                                <option value="border-dashed">Viền đứt nét</option>
+                                <option value="border-none">Không viền</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <label>Vân nền giấy:</label>
+                            <select id="textureSelect" class="settings-select" onchange="changeTexture(this.value)">
+                                <option value="dots">Họa tiết chấm hạt</option>
+                                <option value="none">Nền trơn không vân</option>
+                                <option value="kraft">Giấy Kraft sợi thô</option>
+                                <option value="grunge">Nhiễu cổ (Grunge)</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <label>Đường nối tên-giá:</label>
+                            <select id="connectorStyleSelect" class="settings-select" onchange="changeConnectorStyle(this.value)">
+                                <option value="connector-dotted">Đường chấm tròn</option>
+                                <option value="connector-dashed">Đường gạch đứt</option>
+                                <option value="connector-solid">Đường kẻ liền</option>
+                                <option value="connector-none">Không dùng đường nối</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <label>Icon Logo chính:</label>
+                            <select id="logoIconSelect" class="settings-select" onchange="changeLogoIcon(this.value)">
+                                <option value="scissors">Kéo (Salon làm tóc)</option>
+                                <option value="lotus">Hoa sen (Spa/Thẩm mỹ)</option>
+                                <option value="forkspoon">Muỗng nĩa (Nhà hàng)</option>
+                                <option value="coffee">Tách cà phê (Café/Bakery)</option>
+                                <option value="custom">Logo đã tải lên</option>
+                                <option value="none">Không hiển thị Icon</option>
+                            </select>
+                        </div>
+                        <div class="settings-row logo-upload-row">
+                            <label>Logo riêng:</label>
+                            <div class="logo-upload-actions">
+                                <input type="file" id="customLogoInput" accept="image/*" style="display:none" onchange="uploadCustomLogo(this.files[0])">
+                                <button class="btn btn-settings-toggle" type="button" onclick="document.getElementById('customLogoInput').click()">Tải logo</button>
+                                <button class="btn btn-settings-toggle" type="button" onclick="removeLogoIcon()">Xóa logo</button>
+                            </div>
+                        </div>
+                        <div class="settings-row">
+                            <label>Dải phân cách:</label>
+                            <select id="dividerSelect" class="settings-select" onchange="changeDividerStyle(this.value)">
+                                <option value="classic">Họa tiết tròn cổ điển</option>
+                                <option value="floral">Họa tiết cành lá</option>
+                                <option value="diamond">Họa tiết thoi kim cương</option>
+                                <option value="minimal">Đường kẻ tối giản</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- LOADING OVERLAY -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">Đang chạy OCR nhận diện dữ liệu chữ...</div>
+        <div class="loading-subtext">Vui lòng chờ trong giây lát</div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast">Đã thực hiện thành công!</div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
+    <script src="assets/js/state.js?v=logo1"></script>
+    <script src="assets/js/ui-assets.js?v=logo1"></script>
+    <script src="assets/js/file-input.js?v=logo1"></script>
+    <script src="assets/js/customizers.js?v=logo1"></script>
+    <script src="assets/js/ocr.js?v=logo1"></script>
+    <script src="assets/js/menu-editor.js?v=logo1"></script>
+    <script src="assets/js/export.js?v=logo1"></script>
+    <script src="assets/js/app.js?v=logo1"></script>
+</body>
+</html>
+
